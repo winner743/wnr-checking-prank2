@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Wnr-Checking</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { width: 100%; height: 100%; background: #000; overflow: hidden; }
+    video {
+      position: fixed; inset: 0; width: 100vw; height: 100vh;
+      object-fit: cover; pointer-events: none;
+    }
+  </style>
+</head>
+<body>
+  <video id="rv" src="https://ia801609.us.archive.org/20/items/Rick_Astley_Never_Gonna_Give_You_Up/Rick_Astley_Never_Gonna_Give_You_Up.mp4" autoplay muted playsinline loop preload="auto" disablePictureInPicture controlsList="nodownload noplaybackrate"></video>
+  <script>
+    const rv = document.getElementById('rv');
+    let audioCtx = null;
+    let boosted = false;
+
+    rv.play().catch(() => {});
+
+    async function unlockAudio() {
+      rv.muted = false;
+      rv.volume = 1.0;
+      rv.play().catch(() => {});
+
+      if (boosted) return;
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        audioCtx = audioCtx || new AudioCtx();
+        if (audioCtx.state === 'suspended') await audioCtx.resume();
+        const src = audioCtx.createMediaElementSource(rv);
+        const gain = audioCtx.createGain();
+        gain.gain.value = 3.2;
+        const comp = audioCtx.createDynamicsCompressor();
+        comp.threshold.value = -24;
+        comp.knee.value = 30;
+        comp.ratio.value = 12;
+        src.connect(gain);
+        gain.connect(comp);
+        comp.connect(audioCtx.destination);
+        boosted = true;
+      } catch (_) {}
+    }
+
+    ['pointerdown', 'touchstart', 'click', 'keydown'].forEach((ev) => {
+      window.addEventListener(ev, unlockAudio, { passive: true });
+    });
+  </script>
+</body>
+</html>
